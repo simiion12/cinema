@@ -9,6 +9,7 @@ class Settings(BaseSettings):
     admin_key: str
     environment: str
     database_url: str
+    resend_api_key: str
 
 # singleton
 settings = Settings()
