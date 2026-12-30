@@ -1,6 +1,7 @@
 from datetime import datetime
+from uuid import uuid4
 
-from sqlalchemy import ForeignKey, UniqueConstraint, DateTime
+from sqlalchemy import ForeignKey, UniqueConstraint, DateTime, func
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
@@ -40,3 +41,26 @@ class Screening(Base):
 
     movie: Mapped[Movie] = relationship()
     hall: Mapped[Hall] = relationship()
+
+
+class Purchase(Base):
+    __tablename__ = "purchases"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    email: Mapped[str]
+    total: Mapped[int]
+    status: Mapped[str] = mapped_column(default='paid')
+    created: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    tickets: Mapped[list["Ticket"]] = relationship()
+
+
+class Ticket(Base):
+    __tablename__ = "tickets"
+    __table_args__ = ()
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    purchase_id: Mapped[int] = mapped_column(ForeignKey("purchases.id"))
+    screening_id: Mapped[int] = mapped_column(ForeignKey("screenings.id"))
+    row: Mapped[int]
+    seat: Mapped[int]
+    code: Mapped[str] = mapped_column(unique=True, default=lambda: uuid4().hex)
