@@ -6,8 +6,9 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env")
 
     cinema_name: str
-    admin_key: SecretStr
+    admin_key: str
     environment: str
+    database_url: str
 
 # singleton
 settings = Settings()
